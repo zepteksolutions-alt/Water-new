@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaterPurify Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand-mark" aria-label="WaterPurify">
+        <span class="drop-icon">W</span>
+      </div>
+      <nav class="nav-stack">
+        <button class="nav-button active" title="Dashboard" aria-label="Dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="dashboard">
+      <header class="topbar">
+        <div>
+          <h1>Water Quality Dashboard</h1>
+          <p>ติดตามค่า EC และ TDS จากระบบ WaterPurify ผ่าน Firebase</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-indicator" id="connectionState">Connecting</span>
+          <button class="icon-button" id="refreshBtn" title="Refresh" aria-label="Refresh data">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h8V3l-3.3 3.3Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="control-row" aria-label="Time range controls">
+        <div class="segmented" id="rangeButtons">
+          <button data-range="15m">15 นาที</button>
+          <button data-range="1h" class="selected">1 ชั่วโมง</button>
+          <button data-range="6h">6 ชั่วโมง</button>
+          <button data-range="24h">24 ชั่วโมง</button>
+          <button data-range="7d">7 วัน</button>
+        </div>
+        <div class="custom-range">
+          <label>
+            เริ่ม
+            <input type="datetime-local" id="startInput">
+          </label>
+          <label>
+            ถึง
+            <input type="datetime-local" id="endInput">
+          </label>
+          <button class="secondary-button" id="applyCustomBtn">ดูย้อนหลัง</button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Latest water readings">
+        <article class="metric-panel quality-panel">
+          <div class="panel-label">สถานะคุณภาพน้ำ</div>
+          <div class="quality-status" id="qualityStatus">-</div>
+          <p id="qualityMessage">กำลังโหลดข้อมูลล่าสุดจาก Firestore</p>
+        </article>
+        <article class="metric-panel">
+          <div class="panel-label">EC ล่าสุด</div>
+          <div class="metric-value"><span id="ecValue">--</span><small>µS/cm</small></div>
+          <div class="metric-foot" id="ecFoot">Electrical Conductivity</div>
+        </article>
+        <article class="metric-panel">
+          <div class="panel-label">TDS ล่าสุด</div>
+          <div class="metric-value"><span id="tdsValue">--</span><small>ppm</small></div>
+          <div class="metric-foot" id="tdsFoot">Total Dissolved Solids</div>
+        </article>
+        <article class="metric-panel">
+          <div class="panel-label">อัปเดตล่าสุด</div>
+          <div class="metric-value compact"><span id="lastUpdate">--</span></div>
+          <div class="metric-foot" id="sampleCount">0 records</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="chart-panel">
+          <div class="section-heading">
+            <div>
+              <h2>แนวโน้ม EC / TDS</h2>
+              <p id="rangeLabel">ช่วงเวลา 1 ชั่วโมงล่าสุด</p>
+            </div>
+            <div class="legend">
+              <span><i class="ec-dot"></i>EC</span>
+              <span><i class="tds-dot"></i>TDS</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="qualityChart" width="980" height="420"></canvas>
+            <div class="empty-state hidden" id="emptyChart">ไม่มีข้อมูลในช่วงเวลานี้</div>
+          </div>
+        </article>
+
+        <aside class="insight-panel">
+          <div class="section-heading tight">
+            <h2>เกณฑ์คุณภาพน้ำ</h2>
+          </div>
+          <div class="threshold-list">
+            <div class="threshold-row good">
+              <span>ดีมาก</span>
+              <strong>TDS &lt; 300 ppm</strong>
+            </div>
+            <div class="threshold-row normal">
+              <span>ใช้งานได้</span>
+              <strong>300-500 ppm</strong>
+            </div>
+            <div class="threshold-row warn">
+              <span>ควรตรวจสอบ</span>
+              <strong>&gt; 500 ppm</strong>
+            </div>
+          </div>
+          <div class="device-card">
+            <span class="device-light"></span>
+            <div>
+              <strong>Firestore</strong>
+              <p id="deviceText">readings / water-171f6</p>
+            </div>
+          </div>
+          <div class="mini-stats">
+            <div>
+              <span>ค่าเฉลี่ย EC</span>
+              <strong id="avgEc">--</strong>
+            </div>
+            <div>
+              <span>ค่าเฉลี่ย TDS</span>
+              <strong id="avgTds">--</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="table-panel">
+        <div class="section-heading">
+          <div>
+            <h2>รายการอ่านค่าล่าสุด</h2>
+            <p>ข้อมูลจาก collection readings</p>
+          </div>
+          <button class="secondary-button" id="downloadBtn">ดาวน์โหลด CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>เวลา</th>
+                <th>EC (µS/cm)</th>
+                <th>TDS (ppm)</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="readingsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
