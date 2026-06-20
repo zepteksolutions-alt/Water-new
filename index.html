@@ -1,40 +1,54 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WaterPurify Dashboard</title>
-  <link rel="icon" href="data:,">
+  <title>AquaSense · Water Quality Intelligence</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='18' font-size='18'>💧</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
   <div class="app-shell">
+    <!-- ===================== Sidebar ===================== -->
     <aside class="sidebar" aria-label="Main navigation">
-      <div class="brand-mark" aria-label="WaterPurify">
-        <span class="drop-icon">W</span>
+      <div class="brand">
+        <span class="brand-logo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c4 5 6.5 8.2 6.5 11.4A6.5 6.5 0 0 1 12 20.4a6.5 6.5 0 0 1-6.5-6.5C5.5 10.7 8 7.5 12 2.5Z"/></svg>
+        </span>
+        <span class="brand-name">AquaSense</span>
       </div>
-      <nav class="nav-stack">
-        <button class="nav-button active" title="Dashboard" aria-label="Dashboard">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
-        </button>
-      </nav>
+      <button class="nav-button theme-toggle" id="themeToggle" title="สลับธีม" aria-label="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5v3m0 14v3M2 12h3m14 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      </button>
     </aside>
 
+    <!-- ===================== Main ===================== -->
     <main class="dashboard">
-      <header class="topbar">
-        <div>
-          <h1>Water Quality Dashboard</h1>
-          <p>ติดตามค่า EC และ TDS จากระบบ WaterPurify ผ่าน Firebase</p>
+      <header class="topbar glass">
+        <div class="topbar-title">
+          <h1>Water Quality Intelligence</h1>
+          <p>แดชบอร์ดตรวจสอบคุณภาพน้ำแบบเรียลไทม์</p>
         </div>
         <div class="topbar-actions">
-          <span class="live-indicator" id="connectionState">Connecting</span>
-          <button class="icon-button" id="refreshBtn" title="Refresh" aria-label="Refresh data">
+          <span class="live-indicator" id="connectionState"><i class="pulse"></i>Connecting</span>
+          <button class="icon-button" id="refreshBtn" title="รีเฟรช" aria-label="Refresh data">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.76-4.24L13 11h8V3l-3.3 3.3Z"/></svg>
           </button>
         </div>
       </header>
 
-      <section class="control-row" aria-label="Time range controls">
+      <!-- ===================== Time range ===================== -->
+      <section class="control-row glass" aria-label="Time range controls">
         <div class="segmented" id="rangeButtons">
           <button data-range="15m">15 นาที</button>
           <button data-range="1h" class="selected">1 ชั่วโมง</button>
@@ -43,119 +57,157 @@
           <button data-range="7d">7 วัน</button>
         </div>
         <div class="custom-range">
-          <label>
-            เริ่ม
-            <input type="datetime-local" id="startInput">
-          </label>
-          <label>
-            ถึง
-            <input type="datetime-local" id="endInput">
-          </label>
+          <label>เริ่ม<input type="datetime-local" id="startInput"></label>
+          <label>ถึง<input type="datetime-local" id="endInput"></label>
           <button class="secondary-button" id="applyCustomBtn">ดูย้อนหลัง</button>
         </div>
       </section>
 
+      <!-- ===================== KPI cards ===================== -->
       <section class="summary-grid" aria-label="Latest water readings">
-        <article class="metric-panel quality-panel">
-          <div class="panel-label">สถานะคุณภาพน้ำ</div>
-          <div class="quality-status" id="qualityStatus">-</div>
-          <p id="qualityMessage">กำลังโหลดข้อมูลล่าสุดจาก Firestore</p>
-        </article>
-        <article class="metric-panel">
-          <div class="panel-label">EC ล่าสุด</div>
+        <article class="metric-panel accent-cyan">
+          <div class="metric-head"><span class="panel-label">EC ล่าสุด</span><span class="metric-chip" id="ecTrendChip">—</span></div>
           <div class="metric-value"><span id="ecValue">--</span><small>µS/cm</small></div>
-          <div class="metric-foot" id="ecFoot">Electrical Conductivity</div>
+          <canvas class="spark" id="ecSpark" width="240" height="48"></canvas>
         </article>
-        <article class="metric-panel">
-          <div class="panel-label">TDS ล่าสุด</div>
+
+        <article class="metric-panel accent-emerald">
+          <div class="metric-head"><span class="panel-label">TDS ล่าสุด</span><span class="metric-chip" id="tdsTrendChip">—</span></div>
           <div class="metric-value"><span id="tdsValue">--</span><small>ppm</small></div>
-          <div class="metric-foot" id="tdsFoot">Total Dissolved Solids</div>
+          <canvas class="spark" id="tdsSpark" width="240" height="48"></canvas>
         </article>
-        <article class="metric-panel">
-          <div class="panel-label">อัปเดตล่าสุด</div>
+
+        <article class="metric-panel accent-indigo">
+          <div class="metric-head"><span class="panel-label">ค่าเฉลี่ยช่วงนี้</span></div>
+          <div class="dual-stat">
+            <div><strong id="avgEc">--</strong><span>EC เฉลี่ย</span></div>
+            <div class="divider"></div>
+            <div><strong id="avgTds">--</strong><span>TDS เฉลี่ย</span></div>
+          </div>
+        </article>
+
+        <article class="metric-panel accent-slate">
+          <div class="metric-head"><span class="panel-label">อัปเดตล่าสุด</span></div>
           <div class="metric-value compact"><span id="lastUpdate">--</span></div>
           <div class="metric-foot" id="sampleCount">0 records</div>
         </article>
       </section>
 
+      <!-- ===================== Main grid: Chart + AI ===================== -->
       <section class="content-grid">
-        <article class="chart-panel">
+        <article class="chart-panel glass">
           <div class="section-heading">
             <div>
               <h2>แนวโน้ม EC / TDS</h2>
               <p id="rangeLabel">ช่วงเวลา 1 ชั่วโมงล่าสุด</p>
             </div>
             <div class="legend">
-              <span><i class="ec-dot"></i>EC</span>
-              <span><i class="tds-dot"></i>TDS</span>
+              <span><i class="ec-dot"></i>EC <small>µS/cm</small></span>
+              <span><i class="tds-dot"></i>TDS <small>ppm</small></span>
             </div>
           </div>
-          <div class="chart-wrap">
-            <canvas id="qualityChart" width="980" height="420"></canvas>
+          <div class="chart-wrap" id="chartWrap">
+            <canvas id="qualityChart"></canvas>
+            <div class="chart-tooltip" id="chartTooltip"></div>
             <div class="empty-state hidden" id="emptyChart">ไม่มีข้อมูลในช่วงเวลานี้</div>
           </div>
         </article>
 
-        <aside class="insight-panel">
-          <div class="section-heading tight">
-            <h2>เกณฑ์คุณภาพน้ำ</h2>
-          </div>
-          <div class="threshold-list">
-            <div class="threshold-row good">
-              <span>ดีมาก</span>
-              <strong>TDS &lt; 300 ppm</strong>
-            </div>
-            <div class="threshold-row normal">
-              <span>ใช้งานได้</span>
-              <strong>300-500 ppm</strong>
-            </div>
-            <div class="threshold-row warn">
-              <span>ควรตรวจสอบ</span>
-              <strong>&gt; 500 ppm</strong>
+        <!-- ===================== AI Advisor ===================== -->
+        <aside class="ai-panel glass">
+          <div class="ai-head">
+            <span class="ai-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.1L20 8l-4 4 1 6-5-2.8L7 18l1-6-4-4 5.6-.9L12 2z"/></svg></span>
+            <div>
+              <h2>AI Water Advisor</h2>
+              <p>วิเคราะห์อัตโนมัติจากข้อมูลล่าสุด</p>
             </div>
           </div>
-          <div class="device-card">
-            <span class="device-light"></span>
-            <div>
-              <strong>Firestore</strong>
-              <p id="deviceText">readings / water-171f6</p>
+
+          <div class="ai-gauge-wrap">
+            <svg class="ai-gauge" viewBox="0 0 200 120" id="aiGauge" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f43f5e"/>
+                  <stop offset="45%" stop-color="#f59e0b"/>
+                  <stop offset="75%" stop-color="#06b6d4"/>
+                  <stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <path class="gauge-track" d="M20 110 A80 80 0 0 1 180 110" fill="none"/>
+              <path class="gauge-fill" id="gaugeFill" d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)"/>
+              <circle class="gauge-knob" id="gaugeKnob" cx="20" cy="110" r="6"/>
+            </svg>
+            <div class="ai-score">
+              <strong id="aiScore">--</strong>
+              <span>WQI</span>
             </div>
           </div>
-          <div class="mini-stats">
-            <div>
-              <span>ค่าเฉลี่ย EC</span>
-              <strong id="avgEc">--</strong>
-            </div>
-            <div>
-              <span>ค่าเฉลี่ย TDS</span>
-              <strong id="avgTds">--</strong>
-            </div>
+
+          <div class="ai-verdict">
+            <span class="ai-grade" id="aiGrade">กำลังวิเคราะห์</span>
+            <p class="ai-headline" id="aiHeadline">กำลังประเมินคุณภาพน้ำจากข้อมูลล่าสุด…</p>
+          </div>
+
+          <div class="ai-trend" id="aiTrend"></div>
+
+          <div class="ai-reco">
+            <div class="ai-reco-title">คำแนะนำ</div>
+            <ul id="aiRecommendations"><li class="reco-skel"></li><li class="reco-skel"></li><li class="reco-skel"></li></ul>
+          </div>
+
+          <div class="ai-foot">
+            <span class="ai-pill" id="aiUpdated">—</span>
           </div>
         </aside>
       </section>
 
-      <section class="table-panel">
+      <!-- ===================== Thresholds strip ===================== -->
+      <section class="threshold-strip glass" aria-label="Water quality thresholds">
+        <div class="threshold-card good"><span class="tg-dot"></span><div><strong>ดีมาก</strong><span>TDS &lt; 300 ppm</span></div></div>
+        <div class="threshold-card normal"><span class="tg-dot"></span><div><strong>ใช้งานได้</strong><span>300 – 500 ppm</span></div></div>
+        <div class="threshold-card warn"><span class="tg-dot"></span><div><strong>ควรตรวจสอบ</strong><span>500 – 800 ppm</span></div></div>
+        <div class="threshold-card danger"><span class="tg-dot"></span><div><strong>ผิดปกติ</strong><span>&gt; 800 ppm</span></div></div>
+        <div class="device-card">
+          <span class="device-light"></span>
+          <div><strong>Firestore</strong><span id="deviceText">readings / water-171f6</span></div>
+        </div>
+      </section>
+
+      <!-- ===================== Table ===================== -->
+      <section class="table-panel glass">
         <div class="section-heading">
           <div>
             <h2>รายการอ่านค่าล่าสุด</h2>
-            <p>ข้อมูลจาก collection readings</p>
+            <p>ข้อมูลจาก collection <code>readings</code></p>
           </div>
-          <button class="secondary-button" id="downloadBtn">ดาวน์โหลด CSV</button>
+          <button class="secondary-button" id="downloadBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M12 3v10m0 0 4-4m-4 4-4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ดาวน์โหลด CSV
+          </button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>เวลา</th>
-                <th>EC (µS/cm)</th>
-                <th>TDS (ppm)</th>
-                <th>สถานะ</th>
-              </tr>
+              <tr><th>เวลา</th><th>EC (µS/cm)</th><th>TDS (ppm)</th><th>สถานะ</th></tr>
             </thead>
             <tbody id="readingsTable"></tbody>
           </table>
         </div>
+        <div class="table-pager" id="tablePager">
+          <span class="pager-info" id="pagerInfo">—</span>
+          <div class="pager-controls">
+            <button class="pager-btn" id="pagerPrev" aria-label="หน้าก่อนหน้า" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="pager-pages" id="pagerPages">1 / 1</span>
+            <button class="pager-btn" id="pagerNext" aria-label="หน้าถัดไป" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
       </section>
+
+      <footer class="page-foot">AquaSense Dashboard</footer>
     </main>
   </div>
 
